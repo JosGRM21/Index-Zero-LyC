@@ -1,0 +1,7 @@
+# Artefactos compilados, lockfiles locales y cachés de benchmarks
+rust/target/
+rust/Cargo.lock
+mojo/.pixi/
+mojo/pixi.lock
+mojo/mandelbrot_mojo
+results/raw_runs.jsonl
