@@ -1,0 +1,129 @@
+{
+  "timestamp_utc": "2026-12-11T02:24:22.120578+00:00",
+  "parameters": {
+    "width": 800,
+    "height": 800,
+    "max_iter": 300,
+    "runs": 5,
+    "warmup_runs": 1
+  },
+  "verification": {
+    "all_match": true,
+    "checksum": 41851154,
+    "interior": 129337,
+    "frontera_lenta": 6075,
+    "escape_rapido": 504588
+  },
+  "environment": {
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "logical_cores": 4,
+    "ram_gb": 15.62,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-1070-azure",
+    "architecture": "x86_64",
+    "versions": {
+      "r": "Rscript (R) version 4.3.3 (2024-02-29)",
+      "python": "Python 3.14.2",
+      "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "mojo": "Mojo 1.2.0 (2016d0cd)"
+    }
+  },
+  "summary": {
+    "r": {
+      "mean_ms": 2743.0,
+      "median_ms": 2753.0,
+      "stdev_ms": 41.091,
+      "min_ms": 2681.0,
+      "max_ms": 2788.0,
+      "peak_rss_mb": 69.75,
+      "mean_rss_mb": 69.62,
+      "runs_ms": [
+        2727.0,
+        2788.0,
+        2766.0,
+        2753.0,
+        2681.0
+      ],
+      "runs_rss_mb": [
+        69.746,
+        69.496,
+        69.746,
+        69.496,
+        69.625
+      ],
+      "speedup_vs_r": 1.0
+    },
+    "python": {
+      "mean_ms": 1197.095,
+      "median_ms": 1200.841,
+      "stdev_ms": 17.268,
+      "min_ms": 1169.283,
+      "max_ms": 1216.809,
+      "peak_rss_mb": 15.38,
+      "mean_rss_mb": 15.25,
+      "runs_ms": [
+        1200.841,
+        1169.283,
+        1216.809,
+        1201.149,
+        1197.392
+      ],
+      "runs_rss_mb": [
+        15.375,
+        15.125,
+        15.375,
+        15.125,
+        15.25
+      ],
+      "speedup_vs_r": 2.29
+    },
+    "rust": {
+      "mean_ms": 24.761,
+      "median_ms": 24.725,
+      "stdev_ms": 0.266,
+      "min_ms": 24.496,
+      "max_ms": 25.127,
+      "peak_rss_mb": 4.38,
+      "mean_rss_mb": 4.3,
+      "runs_ms": [
+        24.496,
+        25.127,
+        24.725,
+        24.534,
+        24.922
+      ],
+      "runs_rss_mb": [
+        4.25,
+        4.375,
+        4.375,
+        4.25,
+        4.25
+      ],
+      "speedup_vs_r": 110.78
+    },
+    "mojo": {
+      "mean_ms": 23.425,
+      "median_ms": 23.142,
+      "stdev_ms": 0.655,
+      "min_ms": 22.948,
+      "max_ms": 24.526,
+      "peak_rss_mb": 11.88,
+      "mean_rss_mb": 11.65,
+      "runs_ms": [
+        22.947973,
+        24.525587,
+        23.142066,
+        23.51939,
+        22.989
+      ],
+      "runs_rss_mb": [
+        11.375,
+        11.625,
+        11.875,
+        11.625,
+        11.75
+      ],
+      "speedup_vs_r": 117.1
+    }
+  }
+}
