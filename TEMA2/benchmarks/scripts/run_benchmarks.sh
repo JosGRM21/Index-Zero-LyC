@@ -56,10 +56,10 @@ cargo build --release --quiet
 RUST_BIN="${BENCH_DIR}/rust/target/release/mandelbrot_rust"
 popd >/dev/null
 
-echo "[2/4] Compilando Mojo a binario nativo (MLIR + LLVM)..."
+echo "[2/4] Compilando Mojo a binario nativo (MLIR + LLVM, IEEE-754 estricto)..."
 pushd "${BENCH_DIR}/mojo" >/dev/null
 MOJO_BIN="${BENCH_DIR}/mojo/mandelbrot_mojo"
-pixi run mojo build mandelbrot.mojo -o "${MOJO_BIN}"
+pixi run mojo build --fp-mode contract=off mandelbrot.mojo -o "${MOJO_BIN}"
 popd >/dev/null
 
 echo "[3/4] Ejecutando warm-up y ${RUNS} corridas medidas por lenguaje..."
