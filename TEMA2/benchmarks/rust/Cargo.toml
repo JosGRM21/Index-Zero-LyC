@@ -1,0 +1,10 @@
+[package]
+name = "mandelbrot_rust"
+version = "0.1.0"
+edition = "2021"
+description = "Actividad II - Benchmark Mandelbrot en Rust (Grupo Index-Zero, UNEG)"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
