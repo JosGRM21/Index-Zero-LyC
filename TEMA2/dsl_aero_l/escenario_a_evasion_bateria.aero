@@ -1,0 +1,107 @@
+// ============================================================================
+// AERO-L - Escenario Operativo A
+// Evasion Dinamica de Obstaculos y Gestion Critica de Bateria en Ruta
+// Grupo Index-Zero - Lenguajes y Compiladores (UNEG 2026-II)
+// ============================================================================
+
+mision patrulla_inspeccion_sector_norte
+
+    // Umbrales operacionales con unidades fisicas verificadas en compilacion
+    const umbral_obstaculo       := 3.5m;
+    const umbral_bateria_rtl     := 18%;
+    const umbral_bateria_emerg   := 10%;
+    const altitud_patrulla       := 15.0m;
+    const ascenso_evasion        := 4.0m;
+    const total_tramos           := 6;
+
+    // Variables de estado de la mision
+    var mision_activa            := verdadero;
+    var tramo_actual             := 1;
+    var pos_x                    := 0.0m;
+    var pos_y                    := 0.0m;
+    var dist_actual              := 0.0m;
+    var bateria_actual           := 0%;
+    var reintentos_evasion       := 0;
+
+    registrar_evento("Inicio de patrulla autonoma en sector norte");
+    armar_motores();
+    despegar(altitud_patrulla);
+
+    // Bucle iterativo principal mientras la mision permanezca activa
+    mientras mision_activa Y tramo_actual <= total_tramos hacer
+
+        bateria_actual := leer_bateria();
+        dist_actual    := distancia_obstaculo();
+
+        // 1. Evaluacion prioritaria de energia critica
+        si bateria_actual < umbral_bateria_emerg entonces
+            registrar_evento("CRITICO: Bateria por debajo de 10%. Aterrizaje inmediato.");
+            activar_baliza();
+            aterrizar_seguro();
+            mision_activa := falso;
+            detener_ciclo;
+
+        sino_si bateria_actual < umbral_bateria_rtl entonces
+            registrar_evento("ALERTA: Bateria inferior a 18%. Abortando ruta y activando RTL.");
+            activar_baliza();
+            activar_retorno_base();
+            aterrizar_seguro();
+            mision_activa := falso;
+            detener_ciclo;
+        fin_si
+
+        // 2. Evaluacion de proximidad y evasion dinamica de obstaculos
+        si dist_actual < umbral_obstaculo entonces
+            registrar_evento("Obstaculo detectado por debajo de 3.5m. Suspendiendo avance.");
+            reintentos_evasion := 0;
+
+            // Maniobra evasiva y reevaluacion controlada del entorno
+            repetir
+                evadir_obstaculo(ascenso_evasion, "derecha");
+                reintentos_evasion := reintentos_evasion + 1;
+                dist_actual := distancia_obstaculo();
+                bateria_actual := leer_bateria();
+            hasta (dist_actual >= umbral_obstaculo O reintentos_evasion >= 3 O bateria_actual < umbral_bateria_rtl);
+
+            // Si cae a nivel critico de emergencia (< 10%), aterrizaje inmediato sin RTL
+            si bateria_actual < umbral_bateria_emerg entonces
+                registrar_evento("CRITICO: Bateria inferior a 10% tras evasion. Aterrizaje inmediato.");
+                activar_baliza();
+                aterrizar_seguro();
+                mision_activa := falso;
+                detener_ciclo;
+
+            // Si persiste bloqueo o cae debajo de RTL (< 18%), activar retorno a base
+            sino_si dist_actual < umbral_obstaculo O bateria_actual < umbral_bateria_rtl entonces
+                registrar_evento("Evasion no concluyente o margen energetico bajo. Retorno a base.");
+                activar_baliza();
+                activar_retorno_base();
+                aterrizar_seguro();
+                mision_activa := falso;
+                detener_ciclo;
+            sino
+                registrar_evento("Entorno despejado tras evasion. Reanudando inspeccion.");
+            fin_si
+        fin_si
+
+        // 3. Avance al siguiente punto de la ruta de inspeccion
+        pos_x := tramo_actual * 25.0m;
+        pos_y := tramo_actual * 10.0m;
+        mover_a(pos_x, pos_y, leer_altitud());
+        registrar_evento("Tramo de inspeccion completado correctamente.");
+        tramo_actual := tramo_actual + 1;
+
+    fin_mientras
+
+    // Cierre controlado si la patrulla concluyo todos los tramos normalmente
+    si mision_activa entonces
+        registrar_evento("Patrulla completada sin incidentes. Retornando a base.");
+        activar_retorno_base();
+        aterrizar_seguro();
+        mision_activa := falso;
+    fin_si
+
+    desarmar_motores();
+    registrar_evento("Ciclo de mision finalizado de forma segura.");
+
+fin_mision
