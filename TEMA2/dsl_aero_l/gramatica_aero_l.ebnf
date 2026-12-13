@@ -1,0 +1,99 @@
+(* ============================================================================
+   Gramatica Libre de Contexto Formal (Notacion EBNF) del DSL AERO-L
+   Dominio: Sistemas Ciberfisicos de Vuelo y Control Autonomo de Drones
+   Grupo Index-Zero - Lenguajes y Compiladores (UNEG 2026-II)
+   Propiedad sintactica: Gramatica no ambigua apta para analisis predictivo LL(1)
+   ============================================================================ *)
+
+programa         = "mision" , IDENT , bloque_sentencias , "fin_mision" ;
+
+bloque_sentencias = { sentencia } ;
+
+sentencia        = declaracion_const
+                 | declaracion_var
+                 | asignacion
+                 | llamada_sentencia
+                 | cond_si
+                 | bucle_mientras
+                 | bucle_repetir
+                 | sentencia_detener ;
+
+declaracion_const = "const" , IDENT , ":=" , expresion , ";" ;
+
+declaracion_var   = "var" , IDENT , ":=" , expresion , ";" ;
+
+asignacion        = IDENT , ":=" , expresion , ";" ;
+
+llamada_sentencia = llamada_primitiva , ";" ;
+
+sentencia_detener = "detener_ciclo" , ";" ;
+
+cond_si          = "si" , expresion , "entonces" , bloque_sentencias
+                 , { "sino_si" , expresion , "entonces" , bloque_sentencias }
+                 , [ "sino" , bloque_sentencias ]
+                 , "fin_si" ;
+
+bucle_mientras   = "mientras" , expresion , "hacer" , bloque_sentencias , "fin_mientras" ;
+
+bucle_repetir    = "repetir" , bloque_sentencias , "hasta" , "(" , expresion , ")" , ";" ;
+
+(* Expresiones con precedencia explicita de menor a mayor *)
+expresion        = expr_or ;
+
+expr_or          = expr_and , { "O" , expr_and } ;
+
+expr_and         = expr_not , { "Y" , expr_not } ;
+
+expr_not         = "NO" , expr_not
+                 | expr_relacional ;
+
+expr_relacional  = expr_aditiva , [ op_relacional , expr_aditiva ] ;
+
+op_relacional    = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+
+expr_aditiva     = expr_mult , { ( "+" | "-" ) , expr_mult } ;
+
+expr_mult        = expr_unaria , { ( "*" | "/" ) , expr_unaria } ;
+
+expr_unaria      = ( "+" | "-" ) , expr_unaria
+                 | primario ;
+
+primario         = LITERAL_NUM_UNIDAD
+                 | LITERAL_NUM
+                 | LITERAL_CADENA
+                 | LITERAL_BOOL
+                 | llamada_primitiva
+                 | IDENT
+                 | "(" , expresion , ")" ;
+
+llamada_primitiva = PRIMITIVA , "(" , [ lista_args ] , ")" ;
+
+lista_args       = expresion , { "," , expresion } ;
+
+(* Lexemas terminales de primitivas de dominio *)
+PRIMITIVA        = "armar_motores"
+                 | "desarmar_motores"
+                 | "despegar"
+                 | "aterrizar_seguro"
+                 | "mover_a"
+                 | "leer_altitud"
+                 | "leer_bateria"
+                 | "leer_voltaje"
+                 | "leer_temperatura"
+                 | "leer_estabilidad"
+                 | "distancia_obstaculo"
+                 | "activar_retorno_base"
+                 | "liberar_carga"
+                 | "evadir_obstaculo"
+                 | "ir_punto_espera"
+                 | "activar_baliza"
+                 | "registrar_evento" ;
+
+(* Expresiones regulares (Nivel Lexico - Tipo 3) *)
+(* IDENT              : [a-z][a-z0-9_]*  (excluyendo palabras reservadas y primitivas) *)
+(* LITERAL_NUM        : [0-9]+(\.[0-9]+)?                                             *)
+(* LITERAL_NUM_UNIDAD : [0-9]+(\.[0-9]+)?(m/s|m|%|V|C|s)                              *)
+(* LITERAL_CADENA     : "([^"\\\n]|\\.)*"                                             *)
+(* LITERAL_BOOL       : verdadero | falso                                             *)
+(* COMENTARIO_LINEA   : //[^\n]*                                                      *)
+(* COMENTARIO_BLOQUE  : /\*[\s\S]*?\*/                                                *)
